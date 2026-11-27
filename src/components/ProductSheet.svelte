@@ -7,11 +7,14 @@
   import { eur } from '../lib/format.js'
   import { cheaperFormat } from '../lib/home.js'
   import Sheet from './Sheet.svelte'
+  import ImageZoom from './ImageZoom.svelte'
+  import { Maximize2 } from '@lucide/svelte'
   import Alternatives from './Alternatives.svelte'
   import ProductHistory from './ProductHistory.svelte'
   import CompareStores from './CompareStores.svelte'
   import ProductInfo from './ProductInfo.svelte'
 
+  let zoom = $state(false)
   let { product, qty: startQty = 1, onadded, onclose } = $props()
   let p = $state(product)
   let qty = $state(startQty)
@@ -46,7 +49,7 @@
     <button class="icon-btn" onclick={onclose} aria-label="Cerrar sin apuntar"><X size={24} aria-hidden="true" /></button>
   </div>
   <div class="prod">
-    {#if imgUrl(p)}<img class="hero" src={imgUrl(p, 240)} alt={p.n} width="112" height="112" />{/if}
+    {#if imgUrl(p)}<button class="hero-b" onclick={() => (zoom = true)} aria-label={`Ver la foto de ${p.n} en grande`}><img class="hero" src={imgUrl(p, 240)} alt={p.n} width="112" height="112" /><span class="zi" aria-hidden="true"><Maximize2 size={14} /></span></button>{/if}
     <div class="head-text">
       <h2 id="ps-title">{p.n}</h2>
       <p class="muted unit">{unitLabel(p)}</p>
@@ -89,6 +92,10 @@
 
   <ProductInfo {p} bind:grade />
 </Sheet>
+
+{#if zoom && p && imgUrl(p)}
+  <ImageZoom src={imgUrl(p, 1200)} alt={p.n} onclose={() => (zoom = false)} />
+{/if}
 
 <style>
   .fav.on {
@@ -229,5 +236,26 @@
   .fmt .mini {
     justify-self: start;
     min-height: 44px;
+  }
+  .hero-b {
+    position: relative;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: none;
+    cursor: zoom-in;
+  }
+  .zi {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
   }
 </style>

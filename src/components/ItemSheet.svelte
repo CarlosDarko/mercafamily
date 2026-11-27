@@ -5,11 +5,14 @@
   import ProductInfo from './ProductInfo.svelte'
   import { eur, parseNum } from '../lib/format.js'
   import Sheet from './Sheet.svelte'
+  import ImageZoom from './ImageZoom.svelte'
+  import { Maximize2 } from '@lucide/svelte'
   import Alternatives from './Alternatives.svelte'
   import ProductHistory from './ProductHistory.svelte'
   import { cheaperFormat } from '../lib/home.js'
   import CompareStores from './CompareStores.svelte'
 
+  let zoom = $state(false)
   let { id, onclose } = $props()
   const item = $derived(app.items.find((i) => i.id === id))
   const p = $derived(item ? product(item) : null)
@@ -72,7 +75,7 @@
     </div>
     <div class="prod">
       {#if p && imgUrl(p)}
-        <img class="hero" src={imgUrl(p, 240)} alt={p.n} width="112" height="112" />
+        <button class="hero-b" onclick={() => (zoom = true)} aria-label={`Ver la foto de ${p.n} en grande`}><img class="hero" src={imgUrl(p, 240)} alt={p.n} width="112" height="112" /><span class="zi" aria-hidden="true"><Maximize2 size={14} /></span></button>
       {/if}
       <div class="head-text">
         <h2 id="sheet-title">{item.name}</h2>
@@ -160,6 +163,10 @@
       <ProductInfo {p} bind:grade />
     {/if}
   </Sheet>
+
+{#if zoom && p && imgUrl(p)}
+  <ImageZoom src={imgUrl(p, 1200)} alt={p.n} onclose={() => (zoom = false)} />
+{/if}
 {/if}
 
 <style>
@@ -364,5 +371,26 @@
   }
   .move select {
     background: var(--surface);
+  }
+  .hero-b {
+    position: relative;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: none;
+    cursor: zoom-in;
+  }
+  .zi {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
   }
 </style>
